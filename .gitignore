@@ -54,3 +54,6 @@ inst/testdata
 # Temporary files
 /sandbox/siscah/
 .positai
+
+# Database info
+database.R

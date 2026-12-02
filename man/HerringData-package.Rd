@@ -20,9 +20,8 @@ and check.
  The data are disposal codes (\code{\link{codes_disposal}}),
 gear codes (\code{\link{codes_gear}}), group codes
 (\code{\link{codes_group}}), period codes (\code{\link{codes_period}}),
-source codes (\code{\link{codes_source}}), conversion factors
-(\code{\link{conv_factors}}) and database information
-(\code{\link{database_info}}).
+source codes (\code{\link{codes_source}}), and conversion factors
+(\code{\link{conv_factors}}).
 }
 
 \section{Loaders functions}{

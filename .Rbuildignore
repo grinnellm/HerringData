@@ -9,3 +9,4 @@
 ^\.positai$
 ^\.claude$
 ^inst\testdata$
+^database.R$
