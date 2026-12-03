@@ -16,7 +16,7 @@
 #' @template param-n_digits
 #' @importFrom Rdpack reprompt
 #' @importFrom dplyr pull group_by summarise ungroup mutate rename full_join
-#'   select filter_at any_vars
+#' @importFrom dplyr select filter_at any_vars
 #' @importFrom tidyselect all_of
 #' @importFrom tibble tibble
 #' @importFrom tidyr pivot_wider complete
@@ -211,7 +211,7 @@ siscah_bio <- function(
 #' @template param-n_digits
 #' @importFrom Rdpack reprompt
 #' @importFrom dplyr pull group_by summarise ungroup mutate rename full_join
-#'   select
+#' @importFrom dplyr select
 #' @importFrom tidyselect all_of
 #' @importFrom tibble tibble
 #' @return Tibble with catch data aggregated by Year, Period, and "structure".
@@ -280,9 +280,9 @@ siscah_catch <- function(
 #' @template param-n_digits
 #' @importFrom Rdpack reprompt
 #' @importFrom SpawnIndex load_width eggs_to_sb calc_surf_index calc_macro_index
-#'   calc_under_index load_all_spawn sum_na
+#' @importFrom SpawnIndex calc_under_index load_all_spawn sum_na
 #' @importFrom dplyr pull group_by summarise ungroup mutate rename full_join
-#'   select
+#' @importFrom dplyr select
 #' @importFrom tidyselect all_of
 #' @importFrom tibble tibble
 #' @importFrom tidyr replace_na
