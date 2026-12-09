@@ -5,7 +5,7 @@
 \title{Load catch data.}
 \usage{
 load_catch(
-  db_info = database_info,
+  db = database_info,
   groups = codes_group,
   conversions = conv_factors,
   year_start = SpawnIndex::pars$years$assess,
@@ -13,7 +13,7 @@ load_catch(
 )
 }
 \arguments{
-\item{db_info}{List. Herring database connection information from
+\item{db}{List. Herring database connection information from
 \code{\link{database_info}}.}
 
 \item{groups}{Tibble Spatial groups. Default is from
@@ -35,13 +35,17 @@ Catch is in tonnes except for spawn on kelp (SOK) landings in pounds.
 Load and wrangle catch data from the database.
 }
 \examples{
+\dontrun{
 library(SpawnIndex)
 library(DBI)
 data(pars)
 data(codes_group)
 data(conv_factors)
 data(database_info)
+source("database.R")
+database_info$conn <- db_conn
 catch_raw <- load_catch()
+}
 }
 \seealso{
 Other loaders:

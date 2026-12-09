@@ -26,9 +26,7 @@ require(SpawnIndex)
 require(rnaturalearth)
 data(sections)
 data(database_info)
-areas <- load_area_data(
-  reg = "All", db = database_info$herring_con, where = database_info$area_loc
-)
+areas <- load_area_data(reg = "All", db = database_info)
 polys <- load_sections(sections = sections, areas = areas)
 bc_coast <- ne_countries(
   scale = "large", returnclass = "sf",

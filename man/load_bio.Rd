@@ -5,7 +5,7 @@
 \title{Load biological data.}
 \usage{
 load_bio(
-  db_info = database_info,
+  db = database_info,
   groups = codes_group,
   year_start = SpawnIndex::pars$years$assess,
   rep_year_start = 2014,
@@ -13,7 +13,7 @@ load_bio(
 )
 }
 \arguments{
-\item{db_info}{List. Herring database connection information from
+\item{db}{List. Herring database connection information from
 \code{\link{database_info}}.}
 
 \item{groups}{Tibble Spatial groups. Default is from
@@ -35,12 +35,16 @@ including spatial and temporal information.
 Load and wrangle biological data from the database.
 }
 \examples{
+\dontrun{
 library(SpawnIndex)
 library(DBI)
 data(pars)
 data(codes_group)
 data(database_info)
+source("database.R")
+database_info$conn <- db_conn
 bio_raw <- load_bio()
+}
 }
 \seealso{
 Other loaders:

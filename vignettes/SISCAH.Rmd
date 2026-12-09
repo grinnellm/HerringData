@@ -84,7 +84,7 @@ Note that the `structure` argument (set to `r substock` in this example)
 indicates the implied stock structure.
 
 ```{r bio}
-bio <- load_bio(db_info = database_info, quiet = TRUE) %>%
+bio <- load_bio(db = database_info, quiet = TRUE) %>%
   filter(Region == region) %>%
   siscah_bio(structure = substock)
 ```
@@ -146,7 +146,7 @@ filter to only include data from the `r region` SAR, and
 aggregate the data by year, period, and stock to input into SISCAH.
 
 ```{r catch}
-catch <- load_catch(db_info = database_info, quiet = TRUE) %>%
+catch <- load_catch(db = database_info, quiet = TRUE) %>%
   filter(Region == region) %>%
   siscah_catch(structure = substock) %>%
   left_join(y = codes_period, by = "Gear") %>%
@@ -180,7 +180,7 @@ data from surface survey observations and
 data from dive survey observations.
 
 ```{r spawn}
-spawn <- load_spawn(db_info = database_info, quiet = TRUE) %>%
+spawn <- load_spawn(db = database_info, quiet = TRUE) %>%
   filter(Region == region) %>%
   siscah_spawn(structure = substock)
 ```

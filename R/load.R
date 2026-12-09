@@ -2,7 +2,7 @@
 #'
 #' Load and wrangle biological data from the database.
 #'
-#' @template param-db_info
+#' @template param-db
 #' @template param-groups
 #' @template param-year_start
 #' @param rep_year_start Year indicating the start of representative samples.
@@ -22,32 +22,63 @@
 #' @family loaders
 #' @export
 #' @examples
+#' \dontrun{
 #' library(SpawnIndex)
 #' library(DBI)
 #' data(pars)
 #' data(codes_group)
 #' data(database_info)
+#' source("database.R")
+#' database_info$conn <- db_conn
 #' bio_raw <- load_bio()
+#' }
 load_bio <- function(
-    db_info = database_info,
+    db = database_info,
     groups = codes_group,
     year_start = SpawnIndex::pars$years$assess,
     rep_year_start = 2014,
     quiet = FALSE) {
+  # Local or SQL
+  is_local <- "HerringSpawn.mdb" %in% unlist(db$conn)
   # Progress message
   if (!quiet) cat("Loading biological data... ")
-  # Establish database connection
-  db_connection <- dbConnect(
-    odbc::odbc(),
-    driver = db_info$herring_conn$driver,
-    server = db_info$herring_conn$server,
-    database = db_info$herring_conn$database,
-    uid = db_info$herring_conn$uid, pwd = db_info$herring_conn$pwd
-  )
+  # If local connection
+  if (is_local) {
+    # Establish database connection
+    cnn <- dbConnect(
+      odbc::odbc(), Driver = db$conn$driver,
+      Dbq = file.path(db$conn$location, db$conn$name)
+    )
+    # SQL query: samples
+    sql_samples <- paste(
+      "SELECT", paste(db$bio$columns$sample, collapse = ", "),
+      "FROM", paste(db$bio$tables$samples, sep = ".")
+    )
+    # SQL query: fish
+    sql_fish <- paste(
+      "SELECT", paste(db$bio$columns$fish, collapse = ", "),
+      "FROM", paste(db$bio$tables$fish, sep = ".")
+    )
+  } else { # End if local, otherwise
+    # Establish database connection
+    cnn <- dbConnect(
+      odbc::odbc(), driver = db$conn$driver, server = db$conn$server,
+      database = db$conn$database, uid = db$conn$uid, pwd = db$conn$pwd
+    )
+    # SQL query: samples
+    sql_samples <- paste(
+      "SELECT", paste(db$bio$columns$sample, collapse = ", "),
+      "FROM", paste(db$bio$schema, db$bio$tables$samples, sep = ".")
+    )
+    # SQL query: fish
+    sql_fish <- paste(
+      "SELECT", paste(db$bio$columns$fish, collapse = ", "),
+      "FROM", paste(db$bio$schema, db$bio$tables$fish, sep = ".")
+    )
+  } # End if not local
   # Wrangle areas
   areas <- load_area_data(
-    db = database_info$herring_conn, where = database_info$area_loc,
-    reg = "All", groups = groups, quiet = TRUE
+    db = db, reg = "All", groups = groups, quiet = TRUE
   ) %>%
     tibble() %>%
     select(
@@ -55,16 +86,8 @@ load_bio <- function(
       LocationName
     ) %>%
     distinct()
-  # SQL query: samples
-  sql_samples <- paste(
-    "SELECT", paste(db_info$bio_loc$columns$sample, collapse = ", "),
-    "FROM", paste(
-      db_info$bio_loc$schema, db_info$bio_loc$tables$samples,
-      sep = "."
-    )
-  )
   # Access the sample worksheet
-  sample_dat <- dbGetQuery(conn = db_connection, statement = sql_samples)
+  sample_dat <- dbGetQuery(conn = cnn, statement = sql_samples)
   # Error if data was not fetched
   if (!is.data.frame(sample_dat)) {
     stop("Data not available: sample_dat")
@@ -85,16 +108,8 @@ load_bio <- function(
       SourceCode, GearCode
     ) %>%
     as_tibble()
-  # SQL query: fish
-  sql_fish <- paste(
-    "SELECT", paste(db_info$bio_loc$columns$fish, collapse = ", "),
-    "FROM", paste(
-      db_info$bio_loc$schema, db_info$bio_loc$tables$fish,
-      sep = "."
-    )
-  )
   # Access the fish worksheet
-  fish_dat <- dbGetQuery(conn = db_connection, statement = sql_fish)
+  fish_dat <- dbGetQuery(conn = cnn, statement = sql_fish)
   # Error if data was not fetched
   if (!is.data.frame(fish_dat)) {
     stop("Data not available: fish")
@@ -167,7 +182,7 @@ load_bio <- function(
     filter(Year < rep_year_start | Representative == 1) %>%
     select(-Representative)
   # Close the connection
-  dbDisconnect(conn = db_connection)
+  dbDisconnect(conn = cnn)
   # Update progress message
   if (!quiet) cat("done\n")
   # Return the data
@@ -178,7 +193,7 @@ load_bio <- function(
 #'
 #' Load and wrangle catch data from the database.
 #'
-#' @template param-db_info
+#' @template param-db
 #' @template param-groups
 #' @template param-conversions
 #' @template param-year_start
@@ -197,33 +212,74 @@ load_bio <- function(
 #' @family loaders
 #' @export
 #' @examples
+#' \dontrun{
 #' library(SpawnIndex)
 #' library(DBI)
 #' data(pars)
 #' data(codes_group)
 #' data(conv_factors)
 #' data(database_info)
+#' source("database.R")
+#' database_info$conn <- db_conn
 #' catch_raw <- load_catch()
+#' }
 load_catch <- function(
-    db_info = database_info,
+    db = database_info,
     groups = codes_group,
     conversions = conv_factors,
     year_start = SpawnIndex::pars$years$assess,
     quiet = FALSE) {
+  # Local or SQL
+  is_local <- "HerringSpawn.mdb" %in% unlist(db$conn)
   # Progress message
   if (!quiet) cat("Loading catch data... ")
-  # Establish database connection
-  db_connection <- dbConnect(
-    odbc::odbc(),
-    driver = db_info$herring_conn$driver,
-    server = db_info$herring_conn$server,
-    database = db_info$herring_conn$database,
-    uid = db_info$herring_conn$uid, pwd = db_info$herring_conn$pwd
-  )
+  # If local connection
+  if (is_local) {
+    # Establish database connection
+    cnn <- dbConnect(
+      odbc::odbc(), Driver = db$conn$driver,
+      Dbq = file.path(db$conn$location, db$conn$name)
+    )
+    # SQL query: tab catch
+    sql_tab <- paste(
+      "SELECT", paste(db$catch$columns$tab_catch, collapse = ", "),
+      "FROM", paste(db$catch$tables$tab_catch, sep = ".")
+    )
+    # SQL query: hail catch
+    sql_hail <- paste(
+      "SELECT", paste(db$catch$columns$hail_catch, collapse = ", "),
+      "FROM", paste(db$catch$tables$hail_catch, sep = ".")
+    )
+    # SQL query: SOK catch
+    sql_sok <- paste(
+      "SELECT", paste(db$catch$columns$sok_catch, collapse = ", "),
+      "FROM", paste(db$catch$tables$sok_catch, sep = ".")
+    )
+  } else { # End if local, otherwise
+    # Establish database connection
+    cnn <- dbConnect(
+      odbc::odbc(), driver = db$conn$driver, server = db$conn$server,
+      database = db$conn$database, uid = db$conn$uid, pwd = db$conn$pwd
+    )
+    # SQL query: tab catch
+    sql_tab <- paste(
+      "SELECT", paste(db$catch$columns$tab_catch, collapse = ", "),
+      "FROM", paste(db$catch$schema, db$catch$tables$tab_catch, sep = ".")
+    )
+    # SQL query: hail catch
+    sql_hail <- paste(
+      "SELECT", paste(db$catch$columns$hail_catch, collapse = ", "),
+      "FROM", paste(db$catch$schema, db$catch$tables$hail_catch, sep = ".")
+    )
+    # SQL query: SOK catch
+    sql_sok <- paste(
+      "SELECT", paste(db$catch$columns$sok_catch, collapse = ", "),
+      "FROM", paste(db$catch$schema, db$catch$tables$sok_catch, sep = ".")
+    )
+  } # End if not local
   # Wrangle areas
   areas <- load_area_data(
-    db = database_info$herring_conn, where = database_info$area_loc,
-    reg = "All", groups = groups, quiet = TRUE
+    db = db, reg = "All", groups = groups, quiet = TRUE
   ) %>%
     tibble() %>%
     select(
@@ -241,16 +297,8 @@ load_catch <- function(
   areas$SAR[areas$Section == "080"] <- 3
   areas$Region[areas$Section == "080"] <- "CC"
   areas$RegionName[areas$Section == "080"] <- "Central Coast"
-  # SQL query: tab catch
-  sql_tab <- paste(
-    "SELECT", paste(db_info$catch_loc$columns$tab_catch, collapse = ", "),
-    "FROM", paste(
-      db_info$catch_loc$schema, db_info$catch_loc$tables$tab_catch,
-      sep = "."
-    )
-  )
   # Access the tab catch worksheet
-  tab_catch <- dbGetQuery(conn = db_connection, statement = sql_tab)
+  tab_catch <- dbGetQuery(conn = cnn, statement = sql_tab)
   # Error if data was not fetched
   if (!is.data.frame(tab_catch)) {
     stop("Data not available: tab_catch")
@@ -265,16 +313,8 @@ load_catch <- function(
     group_by(Year, Source, Section, GearCode, DisposalCode, Date) %>%
     summarise(Catch = sum_na(Catch)) %>%
     ungroup()
-  # SQL query: hail catch
-  sql_hail <- paste(
-    "SELECT", paste(db_info$catch_loc$columns$hail_catch, collapse = ", "),
-    "FROM", paste(
-      db_info$catch_loc$schema, db_info$catch_loc$tables$hail_catch,
-      sep = "."
-    )
-  )
   # Access the hail worksheet
-  hail_catch <- dbGetQuery(conn = db_connection, statement = sql_hail)
+  hail_catch <- dbGetQuery(conn = cnn, statement = sql_hail)
   # Error if data was not fetched
   if (!is.data.frame(hail_catch)) {
     stop("Data not available: hail_catch")
@@ -290,16 +330,8 @@ load_catch <- function(
     group_by(Year, Source, Section, GearCode, DisposalCode, Date) %>%
     summarise(Catch = sum_na(Catch)) %>%
     ungroup()
-  # SQL query: SOK catch
-  sql_sok <- paste(
-    "SELECT", paste(db_info$catch_loc$columns$sok_catch, collapse = ", "),
-    "FROM", paste(
-      db_info$catch_loc$schema, db_info$catch_loc$tables$sok_catch,
-      sep = "."
-    )
-  )
   # Access the SOK worksheet
-  sok_catch <- dbGetQuery(conn = db_connection, statement = sql_sok)
+  sok_catch <- dbGetQuery(conn = cnn, statement = sql_sok)
   # Error if data was not fetched
   if (!is.data.frame(sok_catch)) {
     stop("Data not available: sok_catch")
@@ -360,7 +392,7 @@ load_catch <- function(
   res <- res %>%
     filter(!(Period %in% 1:3 & Section %in% c("020", "060", "080")))
   # Close the connection
-  dbDisconnect(conn = db_connection)
+  dbDisconnect(conn = cnn)
   # Update progress message
   if (!quiet) cat("done\n")
   # Return the data
@@ -371,7 +403,7 @@ load_catch <- function(
 #'
 #' Load and wrangle spawn index data from the database.
 #'
-#' @template param-db_info
+#' @template param-db
 #' @template param-groups
 #' @template param-conversions
 #' @template param-year_start
@@ -398,61 +430,51 @@ load_catch <- function(
 #' data(codes_group)
 #' data(conv_factors)
 #' data(database_info)
+#' database_info$conn <- list(
+#'   driver = "Microsoft Access Driver (*.mdb, *.accdb)",
+#'   location = system.file("extdata", package = "SpawnIndex"),
+#'   name = "HerringSpawn.mdb"
+#' )
 #' spawn_raw <- load_spawn()
 load_spawn <- function(
-    db_info = database_info,
+    db = database_info,
     groups = codes_group,
     conversions = conv_factors,
     year_start = SpawnIndex::pars$years$assess,
     quiet = FALSE) {
   # Progress message
   if (!quiet) cat("Loading and calculating spawn index data:")
-  # Establish database connection
-  db_connection <- dbConnect(
-    odbc::odbc(),
-    driver = db_info$herring_conn$driver,
-    server = db_info$herring_conn$server,
-    database = db_info$herring_conn$database,
-    uid = db_info$herring_conn$uid, pwd = db_info$herring_conn$pwd
-  )
   # Wrangle areas
-  areas <- load_area_data(
-    db = database_info$herring_conn, where = database_info$area_loc,
-    reg = "All", groups = groups, quiet = TRUE
-  )
+  areas <- load_area_data(db = db, reg = "All", groups = groups, quiet = quiet)
   # Load median widths to correct surface spawns
-  bar_width <- load_width(
-    db = db_info$herring_conn, where = db_info$width_loc, areas = areas
-  )
+  bar_width <- load_width(db = db, areas = areas, quiet = quiet)
   # Fecundity conversion factor
   ECF <- eggs_to_sb()
   # Progress message
   if (!quiet) cat("\n\tsurface...\n")
   # Access and calculate surface spawn
   surface <- calc_surf_index(
-    db = db_info$herring_conn, where = db_info$surf_loc, areas = areas,
-    widths = bar_width, years = year_start:year(Sys.time()), quiet = quiet
+    db = db, areas = areas, widths = bar_width,
+    years = year_start:year(Sys.time()), quiet = quiet
   )
   # Progress message
   if (!quiet) cat("\tmacrocystis...\n")
   # Access and calculate macrocystis spawn
   macrocystis <- calc_macro_index(
-    db = db_info$herring_conn, where = db_info$macro_loc, areas = areas,
-    years = year_start:year(Sys.time()), quiet = TRUE
+    db = db, areas = areas, years = year_start:year(Sys.time()), quiet = quiet
   )
   # Progress message
   if (!quiet) cat("\tunderstory...\n")
   # Access and calculate understory spawn
   understory <- calc_under_index(
-    db = db_info$herring_conn, where = db_info$under_loc, areas = areas,
-    years = year_start:year(Sys.time()), quiet = TRUE
+    db = db, areas = areas, years = year_start:year(Sys.time()), quiet = quiet
   )
   # Update progress message
   if (!quiet) cat("\ttotal... ")
   # Load the all spawn data
   all_spawn <- load_all_spawn(
-    db = db_info$herring_conn, where = db_info$all_loc, areas = areas,
-    years = year_start:year(Sys.time()), ft2m = conversions$ft2m
+    db = db, areas = areas, years = year_start:year(Sys.time()),
+    ft2m = conversions$ft2m, quiet = quiet
   )
   # Combine the spawn types (by spawn number)
   raw <- surface$biomass_spawn %>%
@@ -486,8 +508,6 @@ load_spawn <- function(
       Survey = factor(Survey, levels = c("Surface", "Dive"))
     ) %>%
     filter(Year >= year_start)
-  # Close the connection
-  dbDisconnect(conn = db_connection)
   # Update progress message
   if (!quiet) cat("done\n")
   # Return the data

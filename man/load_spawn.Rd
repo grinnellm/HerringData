@@ -5,7 +5,7 @@
 \title{Load spawn index data.}
 \usage{
 load_spawn(
-  db_info = database_info,
+  db = database_info,
   groups = codes_group,
   conversions = conv_factors,
   year_start = SpawnIndex::pars$years$assess,
@@ -13,7 +13,7 @@ load_spawn(
 )
 }
 \arguments{
-\item{db_info}{List. Herring database connection information from
+\item{db}{List. Herring database connection information from
 \code{\link{database_info}}.}
 
 \item{groups}{Tibble Spatial groups. Default is from
@@ -42,6 +42,11 @@ data(pars)
 data(codes_group)
 data(conv_factors)
 data(database_info)
+database_info$conn <- list(
+  driver = "Microsoft Access Driver (*.mdb, *.accdb)",
+  location = system.file("extdata", package = "SpawnIndex"),
+  name = "HerringSpawn.mdb"
+)
 spawn_raw <- load_spawn()
 }
 \seealso{
