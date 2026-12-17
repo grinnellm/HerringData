@@ -42,8 +42,11 @@ data(pars)
 data(codes_group)
 data(conv_factors)
 data(database_info)
-source("database.R")
-database_info$conn <- db_conn
+database_info$conn <- list(
+  driver = "Microsoft Access Driver (*.mdb, *.accdb)",
+  location = system.file("extdata", package = "SpawnIndex"),
+  name = "HerringSpawn.mdb"
+)
 catch_raw <- load_catch()
 }
 }

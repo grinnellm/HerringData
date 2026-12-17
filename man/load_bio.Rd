@@ -41,8 +41,11 @@ library(DBI)
 data(pars)
 data(codes_group)
 data(database_info)
-source("database.R")
-database_info$conn <- db_conn
+database_info$conn <- list(
+  driver = "Microsoft Access Driver (*.mdb, *.accdb)",
+  location = system.file("extdata", package = "SpawnIndex"),
+  name = "HerringSpawn.mdb"
+)
 bio_raw <- load_bio()
 }
 }

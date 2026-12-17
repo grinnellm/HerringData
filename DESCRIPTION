@@ -18,11 +18,10 @@ Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
 Suggests: knitr, rmarkdown, tidyverse, here, magrittr, testthat, spelling,
-    scales, stringr
+    scales, stringr, rnaturalearth
 Imports: DBI, Rdpack, dplyr, tibble, SpawnIndex, lubridate, odbc, tidyr, zoo,
-    sf, tidyselect
+    sf, tidyselect, ggplot2
 Note: Requires access to DFO SQL databases on network drives.
-VignetteBuilder: knitr
 RdMacros: Rdpack
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.0.0

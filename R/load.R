@@ -28,8 +28,11 @@
 #' data(pars)
 #' data(codes_group)
 #' data(database_info)
-#' source("database.R")
-#' database_info$conn <- db_conn
+#' database_info$conn <- list(
+#'   driver = "Microsoft Access Driver (*.mdb, *.accdb)",
+#'   location = system.file("extdata", package = "SpawnIndex"),
+#'   name = "HerringSpawn.mdb"
+#' )
 #' bio_raw <- load_bio()
 #' }
 load_bio <- function(
@@ -219,8 +222,11 @@ load_bio <- function(
 #' data(codes_group)
 #' data(conv_factors)
 #' data(database_info)
-#' source("database.R")
-#' database_info$conn <- db_conn
+#' database_info$conn <- list(
+#'   driver = "Microsoft Access Driver (*.mdb, *.accdb)",
+#'   location = system.file("extdata", package = "SpawnIndex"),
+#'   name = "HerringSpawn.mdb"
+#' )
 #' catch_raw <- load_catch()
 #' }
 load_catch <- function(
