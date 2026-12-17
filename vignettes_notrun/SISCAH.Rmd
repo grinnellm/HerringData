@@ -26,6 +26,9 @@ knitr::opts_chunk$set(
 )
 ```
 
+<!-- TODO: Note that this will require toy catch and biosample databases -->
+<!-- (like the spawn database in SpawnIndex) before it will run. -->
+
 # Background
 
 `r read.dcf(file = "../DESCRIPTION", fields = "Description")`
@@ -50,6 +53,11 @@ data(codes_period)
 data(conv_factors)
 data(database_info)
 data(undefined_sections)
+database_info$conn <- list(
+  driver = "Microsoft Access Driver (*.mdb, *.accdb)",
+  location = system.file("extdata", package = "SpawnIndex"),
+  name = "HerringSpawn.mdb"
+)
 ```
 
 Set parameters.

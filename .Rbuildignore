@@ -10,3 +10,4 @@
 ^\.claude$
 ^inst\testdata$
 ^database.R$
+^vignettes_notrun$
